@@ -6,9 +6,11 @@
 
 En la actividad anterior ya teníamos la lógica de un tanque de agua desarrollada en Ladder, una pantalla de visualización en CODESYS (HMI) y un montaje con Arduino UNO, interruptores DIP y LED. Para esta entrega, el objetivo fue conectar esas partes y hacer que el estado del tanque pudiera consultarse y modificarse también desde el propio HMI y la plataforma de Ubidots.
 
-El tanque es una **representación del nivel de agua**, no un recipiente con medición de agua real. Usamos 5 interruptores para simular los sensores de nivel vacio, bajo, medio, alto Error. Según la combinación de entradas, el programa identifica si el tanque está vacío, bajo, en nivel ideal, alto o si existe una combinación de sensores incorrecta.
+El tanque es una representación del nivel de agua, no un recipiente con medición de agua real. Usamos 5 interruptores para simular los sensores de nivel vacio, bajo, medio, alto Error. Según la combinación de entradas, el programa identifica si el tanque está vacío, bajo, en nivel ideal, alto o si existe una combinación de sensores incorrecta.
 
 Al finalizar logramos usar tres formas de control: desde los interruptores de la protoboard, desde los botones de la HMI y desde un panel en Ubidots. En las pruebas realizadas, los cambios se reflejaron en la pantalla de CODESYS y en los LED físicos.
+
+<img width="900" height="1600" alt="01_Montaje_Arduino_Protoboard" src="https://github.com/user-attachments/assets/634b3692-e7e8-4fc2-9cdb-a72754e453a5" />
 
 **[Figura 1. Fotografía del montaje con Arduino UNO, DIP switches y los cinco LED.]**
 
@@ -41,7 +43,7 @@ Esta organización tiene una ventaja: Python no necesita abrir el puerto serial 
 
 El Arduino lee tres entradas digitales que provienen de los interruptores DIP. Cuando un interruptor se activa, la entrada recibe 5 V. El montaje utiliza resistencias pull-down para que las entradas tengan un valor definido cuando el interruptor está apagado.
 
-Los LED indican el estado calculado por CODESYS. Arduino **no decide el nivel del tanque**: recibe las órdenes enviadas por el PLC y enciende las salidas correspondientes.
+Los LED indican el estado calculado por CODESYS. Arduino no decide el nivel del tanque: recibe las órdenes enviadas por el PLC y enciende las salidas correspondientes.
 
 | Señal | Pin de Arduino | Función |
 |---|---|---|
@@ -73,6 +75,10 @@ La HMI muestra el tanque, los indicadores de estado y los controles que permiten
 
 Más adelante ampliamos ese selector para aceptar un tercer modo, correspondiente a Ubidots. La lógica original para determinar los estados no necesitó cambiarse.
 
+<img width="630" height="872" alt="02_HMI_Tanque" src="https://github.com/user-attachments/assets/33485941-5869-4ee1-9f0b-365f4008e749" />
+<img width="1067" height="493" alt="03_Ladder_Estados" src="https://github.com/user-attachments/assets/316ed78d-14e7-490f-ba42-b4f5469619a8" />
+
+
 
 ### Los tres modos de operación
 
@@ -91,6 +97,8 @@ Más adelante ampliamos ese selector para aceptar un tercer modo, correspondient
 | Discrete Inputs | 0 | B1, B2 y B3 (bits 0–2) | FC02 |
 | Coils | 0 | H1 a H5 (bits 0–4) | FC15 |
 
+<img width="1181" height="178" alt="05_Modbus_RTU_Mapping" src="https://github.com/user-attachments/assets/96ac0cea-f9cf-457e-b9b1-a356eb92b05d" />
+
 
 ### Modbus TCP: entre Python y CODESYS
 
@@ -108,6 +116,7 @@ Se utilizan tres programas en la tarea principal, en este orden:
 1. `IoT_Commands`: interpreta la orden remota, cuando está habilitada.
 2. `PLC_PRG`: ejecuta el Ladder y determina las salidas.
 3. `IoT_Publish`: prepara el nivel y el estado de los sensores para que los lea Python.
+<img width="952" height="175" alt="06_Codesys_Python_Lectura" src="https://github.com/user-attachments/assets/15754808-fa34-4789-b7d2-48190afc9df5" />
 
 
 ## 6. Integración con Ubidots
@@ -127,6 +136,7 @@ Primero verificamos que Python pudiera leer un registro de prueba de CODESYS con
 
 Para el control remoto utilizamos los Holding Registers. Primero comprobamos la escritura desde Python y después conectamos el Switch y el Slider del dashboard. Hubo un problema con las consultas de las dos variables de control: aunque los valores cambiaban en Ubidots, las rutas utilizadas devolvían **HTTP 404**. Finalmente consultamos esas variables por sus identificadores de la API y conseguimos que el panel controlara la HMI y los LED.
 
+<img width="1916" height="1070" alt="07_Dashboard_Ubidots" src="https://github.com/user-attachments/assets/54a08b68-f3e7-40f9-a601-7fb9639455e2" />
 
 ## 7. Pruebas realizadas
 
@@ -143,6 +153,8 @@ En lugar de quedarnos solamente con una captura de comunicación, probamos los c
 | Control remoto | Cambiar el Slider de Ubidots con Switch en ON | Cambiaron la HMI y los LED de la protoboard |
 | Retorno local | Desconectar el puente de Ubidots según la prueba realizada | Se observó regreso al modo local |
 
+<img width="1452" height="816" alt="08_Ubidots_Nivel_Remoto" src="https://github.com/user-attachments/assets/6533f7d3-e4cf-46ae-9b19-d03a492dc04f" />
+<img width="1420" height="841" alt="09_Ubidots_Modo_Control" src="https://github.com/user-attachments/assets/e864d8c7-80d2-4615-8190-7c23368de5cb" />
 
 
 
